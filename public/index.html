@@ -30,6 +30,7 @@
   }
   li time { display: block; font-size: 0.8rem; color: #555553; margin-top: 0.25rem; }
   .empty { color: #555553; }
+  .count { font-size: 0.85rem; margin-bottom: 0.75rem; }
 </style>
 </head>
 <body>
@@ -40,6 +41,7 @@
     <input id="text" placeholder="Write a note" autocomplete="off">
     <button>Add note</button>
   </form>
+  <p class="count" id="count"></p>
   <ul id="notes"></ul>
 </main>
 <script>
@@ -47,6 +49,7 @@
   async function load() {
     const notes = await (await fetch('/api/notes')).json();
     list.innerHTML = notes.length ? '' : '<p class="empty">No notes yet.</p>';
+    document.getElementById('count').textContent = notes.length + (notes.length === 1 ? ' note' : ' notes') + ' saved';
     for (const n of notes) {
       const li = document.createElement('li');
       li.textContent = n.text;
