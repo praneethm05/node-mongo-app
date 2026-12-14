@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #ececea; color: #555553; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; width: min(92%, calc(100% - 32px)); margin: 0 auto; padding: 4.5rem 0; }
+  h1 { font-family: 'Space Grotesk', sans-serif; color: #111; letter-spacing: -0.02em; font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.15; }
+  .lead { margin-top: 0.5rem; }
+  form { display: flex; gap: 0.75rem; margin: 2.5rem 0 1.5rem; }
+  input {
+    flex: 1; min-height: 2.75rem; padding: 0 1rem; border-radius: 10px; font: inherit; color: #111;
+    background: #f5f5f2; border: 1px solid rgba(0, 0, 0, 0.16);
+  }
+  input:focus { outline: 2px solid #111; outline-offset: 2px; }
+  button {
+    min-height: 2.75rem; padding: 0 1.25rem; border-radius: 10px; font: 600 0.9rem 'Inter', sans-serif;
+    background: #111; color: #f5f5f2; border: 1px solid #111; cursor: pointer;
+  }
+  button:hover { background: #2a2a2a; }
+  ul { list-style: none; display: grid; gap: 0.75rem; }
+  li {
+    background: #f5f5f2; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 14px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06); padding: 1rem 1.25rem; color: #111;
+  }
+  li time { display: block; font-size: 0.8rem; color: #555553; margin-top: 0.25rem; }
+  .empty { color: #555553; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Notes Board</h1>
+  <p class="lead">Notes are saved in MongoDB, so they stay after the containers restart.</p>
+  <form id="form">
+    <input id="text" placeholder="Write a note" autocomplete="off">
+    <button>Add note</button>
+  </form>
+  <ul id="notes"></ul>
+</main>
+<script>
+  const list = document.getElementById('notes');
+  async function load() {
+    const notes = await (await fetch('/api/notes')).json();
+    list.innerHTML = notes.length ? '' : '<p class="empty">No notes yet.</p>';
+    for (const n of notes) {
+      const li = document.createElement('li');
+      li.textContent = n.text;
+      const t = document.createElement('time');
+      t.textContent = new Date(n.createdAt).toLocaleString();
+      li.appendChild(t);
+      list.appendChild(li);
+    }
+  }
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('text');
+    await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: input.value }) });
+    input.value = '';
+    load();
+  });
+  load();
+</script>
+</body>
+</html>
